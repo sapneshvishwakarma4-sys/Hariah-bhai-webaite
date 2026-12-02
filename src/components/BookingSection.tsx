@@ -137,29 +137,31 @@ export function BookingSection({
 
     setReceipt(nextReceipt);
 
-    // Non-blocking background submission for Netlify Forms when hosted on Netlify
+    // Non-blocking background submission only when hosted on Netlify
     try {
-      const payload = new URLSearchParams({
-        'form-name': 'site-visit-booking',
-        refId: nextReceipt.refId,
-        customerName: nextReceipt.name,
-        phone: nextReceipt.phone,
-        locality: nextReceipt.locality,
-        serviceType: nextReceipt.serviceType,
-        selectedDesign: nextReceipt.design,
-        visitDate: nextReceipt.visitDate,
-        notes: nextReceipt.notes,
-        estimateSummary: nextReceipt.estimate
-          ? `${nextReceipt.estimate.effectiveAreaSqFt} sq.ft | ${nextReceipt.estimate.unitsNeeded} ${nextReceipt.estimate.unitLabel} | ${formatInr(nextReceipt.estimate.totalMin)}-${formatInr(nextReceipt.estimate.totalMax)}`
-          : '',
-      });
-      void fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: payload.toString(),
-      }).catch(() => {});
+      if (window.location.hostname.endsWith('netlify.app')) {
+        const payload = new URLSearchParams({
+          'form-name': 'site-visit-booking',
+          refId: nextReceipt.refId,
+          customerName: nextReceipt.name,
+          phone: nextReceipt.phone,
+          locality: nextReceipt.locality,
+          serviceType: nextReceipt.serviceType,
+          selectedDesign: nextReceipt.design,
+          visitDate: nextReceipt.visitDate,
+          notes: nextReceipt.notes,
+          estimateSummary: nextReceipt.estimate
+            ? `${nextReceipt.estimate.effectiveAreaSqFt} sq.ft | ${nextReceipt.estimate.unitsNeeded} ${nextReceipt.estimate.unitLabel} | ${formatInr(nextReceipt.estimate.totalMin)}-${formatInr(nextReceipt.estimate.totalMax)}`
+            : '',
+        });
+        void fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: payload.toString(),
+        }).catch(() => {});
+      }
     } catch {
-      // Silent fallback when running outside Netlify
+      // Silent fallback
     }
   };
 

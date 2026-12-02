@@ -811,7 +811,7 @@
         document.getElementById('booking-slip').classList.add('show');
 
         try {
-          if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+          if (window.location.hostname.endsWith('netlify.app')) {
             var body = new URLSearchParams({
               'form-name': 'site-visit-booking',
               customerName: name,
